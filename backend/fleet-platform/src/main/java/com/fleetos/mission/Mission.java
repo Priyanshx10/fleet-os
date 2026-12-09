@@ -5,7 +5,7 @@ import java.util.UUID;
 @Entity @Table(name="missions")
 public class Mission {
  @Id private UUID id;
- @Column(name="mission_number",nullable=false,unique=true) private String missionNumber;
+ @Column(name="mission_number",nullable=false,unique=true,length=50) private String missionNumber;
  @Column(name="mission_type",nullable=false) private String missionType;
  @Enumerated(EnumType.STRING) @Column(nullable=false) private MissionStatus status;
  private int priority;
