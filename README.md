@@ -117,3 +117,8 @@ No production performance or safety guarantees are claimed. Never connect it to 
 
 ## License
 No license has been added yet. Select a license before accepting external contributions.
+
+
+## Public demo deployment
+
+A free-tier deployment guide for Vercel + Render + Neon is available in [`docs/deployment/FREE_HOSTING.md`](docs/deployment/FREE_HOSTING.md). Review provider limits and use only free plans; this is a portfolio demo, not production hosting.
