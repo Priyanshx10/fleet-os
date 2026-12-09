@@ -16,7 +16,7 @@ public class ChargingService {
  @Transactional public ChargingSession finish(UUID sessionId,double battery,double energy){
   ChargingSession s=sessions.findById(sessionId).orElseThrow(()->new IllegalArgumentException("Charging session not found"));
   Vehicle v=vehicles.findById(s.getVehicleId()).orElseThrow(()->new IllegalArgumentException("Vehicle not found"));
-  s.finish(battery,energy);v.applyTelemetry(v.getLatitude()==null?0:v.getLatitude(),v.getLongitude()==null?0:v.getLongitude(),battery,java.time.Instant.now());
+  s.finish(battery,energy);v.updateBattery(battery);
   v.transition(VehicleStatus.AVAILABLE);vehicles.save(v);return s;
  }
 }
