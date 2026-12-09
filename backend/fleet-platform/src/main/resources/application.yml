@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: ${PORT:8080}
 spring:
   application:
     name: fleet-platform
@@ -13,6 +13,9 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+fleetos:
+  cors:
+    allowed-origins: ${FLEETOS_CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
 management:
   endpoints:
     web:
