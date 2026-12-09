@@ -8,7 +8,7 @@ const asArray=<T,>(value:unknown):T[]=>{if(Array.isArray(value))return value;if(
 const HERO='https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/ZOOX_Autonomous_Car_%2851262947111%29.jpg/1280px-ZOOX_Autonomous_Car_%2851262947111%29.jpg'
 export default function App(){
  const [credentials,setCredentials]=useState(localStorage.getItem('fleetos-auth')||''),[user,setUser]=useState('admin'),[pass,setPass]=useState('')
- const [vehicles,setVehicles]=useState<Vehicle[]>([]),[missions,setMissions]=useState<Mission[]>([]),[charging,setCharging]=useState<any[]>([]),[maintenance,setMaintenance]=useState<any[]>([]),[alerts,setAlerts]=useState<any[]>([]),[error,setError]=useState(''),[loading,setLoading]=useState(false),[tab,setTab]=useState<'fleet'|'missions'|'charging'|'maintenance'|'alerts'>('fleet'),[menu,setMenu]=useState(false)
+ const [vehicles,setVehicles]=useState<Vehicle[]>([]),[missions,setMissions]=useState<Mission[]>([]),[charging,setCharging]=useState<any[]>([]),[maintenance,setMaintenance]=useState<any[]>([]),[alerts,setAlerts]=useState<any[]>([]),[error,setError]=useState(''),[loading,setLoading]=useState(false),[tab,setTab]=useState<'fleet'|'missions'|'charging'|'maintenance'|'alerts'>('fleet'),[menu,setMenu]=useState(false),[apiState,setApiState]=useState<'connected'|'error'|'checking'>('checking')
  const [newVehicle,setNewVehicle]=useState({vehicleNumber:'',manufacturer:'Demo Motors',model:'EV-1',vehicleType:'ELECTRIC',batteryPercentage:85})
  const [newMission,setNewMission]=useState({missionNumber:'',missionType:'REBALANCE',priority:3,pickupLatitude:37.7749,pickupLongitude:-122.4194,destinationLatitude:37.7849,destinationLongitude:-122.4094})
  const [workOrder,setWorkOrder]=useState({vehicleId:'',category:'INSPECTION',description:''})
