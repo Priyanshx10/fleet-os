@@ -1,13 +1,13 @@
 CREATE TABLE vehicles (
  id UUID PRIMARY KEY, vehicle_number VARCHAR(40) NOT NULL UNIQUE, vin VARCHAR(40) UNIQUE,
- manufacturer VARCHAR(100), model VARCHAR(100), vehicle_type VARCHAR(40) NOT NULL,
- status VARCHAR(30) NOT NULL, battery_percentage DOUBLE PRECISION NOT NULL,
+ manufacturer VARCHAR(100), model VARCHAR(100), vehicle_type VARCHAR(255) NOT NULL,
+ status VARCHAR(255) NOT NULL, battery_percentage DOUBLE PRECISION NOT NULL,
  latitude DOUBLE PRECISION, longitude DOUBLE PRECISION, last_telemetry_at TIMESTAMPTZ,
  version BIGINT NOT NULL DEFAULT 0
 );
 CREATE TABLE missions (
- id UUID PRIMARY KEY, mission_number VARCHAR(50) NOT NULL UNIQUE, mission_type VARCHAR(40) NOT NULL,
- status VARCHAR(30) NOT NULL, priority INTEGER NOT NULL,
+ id UUID PRIMARY KEY, mission_number VARCHAR(50) NOT NULL UNIQUE, mission_type VARCHAR(255) NOT NULL,
+ status VARCHAR(255) NOT NULL, priority INTEGER NOT NULL,
  pickup_latitude DOUBLE PRECISION NOT NULL, pickup_longitude DOUBLE PRECISION NOT NULL,
  destination_latitude DOUBLE PRECISION NOT NULL, destination_longitude DOUBLE PRECISION NOT NULL,
  assigned_vehicle_id UUID REFERENCES vehicles(id), requested_at TIMESTAMPTZ NOT NULL,
