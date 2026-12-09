@@ -3,7 +3,7 @@ import type {FormEvent} from 'react'
 import {Activity, BatteryCharging, CarFront, CircleAlert, MapPin, Plus, Radio, RefreshCw, Route, Truck, Zap} from 'lucide-react'
 type Vehicle={id:string;vehicleNumber:string;manufacturer:string;model:string;vehicleType:string;status:string;batteryPercentage:number;latitude:number|null;longitude:number|null;lastTelemetryAt:string|null}
 type Mission={id:string;missionNumber:string;missionType:string;status:string;priority:number;assignedVehicleId:string|null;pickupLatitude:number;pickupLongitude:number;destinationLatitude:number;destinationLongitude:number}
-const API=(import.meta.env.VITE_API_BASE_URL||'').replace(/\\/$/,'')+'/api/v1'
+const API=(import.meta.env.VITE_API_BASE_URL||'').replace(/\/$/,'')+'/api/v1'
 export default function App(){
  const [credentials,setCredentials]=useState(localStorage.getItem('fleetos-auth')||'')
  const [user,setUser]=useState('admin'),[pass,setPass]=useState('')
