@@ -1,32 +1,75 @@
 services:
   postgres:
-    image: postgres:16
+    image: postgres:16-alpine
     container_name: fleetos-postgres
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-fleetos}
       POSTGRES_USER: ${POSTGRES_USER:-fleetos}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local-only}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - fleetos-postgres-data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fleetos} -d ${POSTGRES_DB:-fleetos}"]
       interval: 5s
       timeout: 3s
-      retries: 10
+      retries: 15
+
   redis:
-    image: redis:7
+    image: redis:7-alpine
     container_name: fleetos-redis
+    profiles: ["extras"]
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     volumes:
       - fleetos-redis-data:/data
+
+  backend:
+    build:
+      context: ./backend/fleet-platform
+    container_name: fleetos-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fleetos
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-fleetos}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local-only}
+      FLEETOS_ADMIN_USER: ${FLEETOS_ADMIN_USER:-admin}
+      FLEETOS_ADMIN_PASSWORD: ${FLEETOS_ADMIN_PASSWORD:-fleetos-demo-change-me}
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  frontend:
+    build:
+      context: ./frontend/fleet-dashboard
+    container_name: fleetos-frontend
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  simulator:
+    build:
+      context: ./simulator/vehicle-simulator
+    container_name: fleetos-simulator
+    profiles: ["simulator"]
+    environment:
+      FLEETOS_API: http://backend:8080
+      FLEETOS_USER: ${FLEETOS_ADMIN_USER:-admin}
+      FLEETOS_PASSWORD: ${FLEETOS_ADMIN_PASSWORD:-fleetos-demo-change-me}
+      FLEETOS_VEHICLES: ${FLEETOS_VEHICLES:-5}
+    depends_on:
+      backend:
+        condition: service_healthy
+
 volumes:
   fleetos-postgres-data:
   fleetos-redis-data:
