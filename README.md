@@ -51,6 +51,9 @@ docker compose down -v
 - HTTP Basic authentication for the demo operator.
 - Telemetry ingestion with event ID deduplication and timestamp-aware latest vehicle state.
 - Mission creation and lifecycle (pending, assigned, in progress, completed).
+- Charging sessions and vehicle charging-state transitions.
+- Maintenance work orders that place vehicles on maintenance hold.
+- Low-battery alert generation and operator acknowledgement.
 - Dispatch candidate ranking using current availability, battery reserve, and distance.
 - React/TypeScript operations dashboard with vehicle and mission workflows.
 - Synthetic vehicle simulator.
@@ -75,6 +78,14 @@ All API routes use HTTP Basic authentication.
 | POST | `/api/v1/missions/{id}/complete` | Complete mission |
 | GET | `/api/v1/dispatch/candidates?latitude=...&longitude=...` | Rank eligible vehicles |
 | POST | `/api/v1/dispatch/missions/{id}` | Automatically dispatch best candidate |
+| GET | `/api/v1/charging` | List charging sessions |
+| POST | `/api/v1/charging/start` | Start charging a vehicle |
+| POST | `/api/v1/charging/{id}/complete` | Complete charging session |
+| GET | `/api/v1/maintenance` | List maintenance work orders |
+| POST | `/api/v1/maintenance` | Open maintenance work order |
+| POST | `/api/v1/maintenance/{id}/close` | Close work order |
+| GET | `/api/v1/alerts` | List vehicle alerts |
+| POST | `/api/v1/alerts/{id}/acknowledge` | Acknowledge alert |
 
 ## Technology
 
@@ -96,6 +107,7 @@ All API routes use HTTP Basic authentication.
 - [API Conventions](docs/architecture/API_CONVENTIONS.md)
 - [Implementation Plan](docs/implementation/IMPLEMENTATION_PLAN.md)
 - [Modular Monolith ADR](docs/architecture/ADRs/0001-modular-monolith.md)
+- [Delivery Status: implemented vs planned](docs/implementation/STATUS.md)
 
 ## Current demo boundaries
 
