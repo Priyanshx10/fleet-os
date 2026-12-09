@@ -1,114 +1,107 @@
 # FleetOS
 
-**FleetOS** is an independent fleet operations and connected-vehicle management platform inspired by publicly documented capabilities and common industry engineering patterns.
+**FleetOS** is an independent demo fleet operations and connected-vehicle management platform. It combines vehicle registry, synthetic telemetry, mission management, dispatch recommendations, and an operator dashboard.
 
-It combines two modes:
-- **Autonomous Fleet Operations:** vehicle readiness, mission dispatch, assignment, depot operations, charging, maintenance, and utilization.
-- **Connected Vehicle Management:** vehicle registry, telemetry ingestion, live state, diagnostics, alerts, charging history, and simulated remote commands.
+> FleetOS is an independent educational/portfolio project, not affiliated with Zoox or Tesla. It does not connect to or control their vehicles. All vehicles and telemetry are synthetic.
 
-> FleetOS is an independent educational/portfolio project, not affiliated with Zoox or Tesla. It does not access or control their vehicles or internal systems. Vehicle behavior and remote commands are simulated by default.
+## Run the demo for free
 
-## Goals
-- Modular backend design with explicit domain boundaries.
-- Real-time telemetry ingestion and event-driven processing.
-- Validated vehicle and mission state machines.
-- Concurrency-safe dispatch and assignment.
-- Transactional outbox and idempotent event consumers.
-- RBAC, auditability, testing, observability, and cloud deployment.
+The supported deployment is local Docker Compose. It requires no paid cloud account, hosted database, API key, or subscription.
 
-## Capabilities
+### Requirements
+- Docker Desktop / Docker Engine with Compose
+- 4 GB RAM recommended for the demo
+- Ports 3000, 5432, and 8080 available
 
-| Domain | Capabilities |
-|---|---|
-| Fleet overview | Availability, health, alerts, utilization |
-| Vehicles | Registration, metadata, status, depot association |
-| Telemetry | GPS, battery, speed, odometer, temperature, connectivity |
-| Missions | Create, assign, start, complete, cancel |
-| Dispatch | Eligibility filtering and explainable scoring |
-| Depots | Location, capacity, vehicle occupancy |
-| Charging | Sessions, energy, charging readiness |
-| Maintenance | Faults, service records, maintenance holds |
-| Alerts | Threshold alerts, offline detection, acknowledgement |
-| Access & audit | Authentication, roles, permissions, audit trail |
-| Analytics | Utilization, mission completion, downtime, energy trends |
+### Start
+```bash
+git clone https://github.com/Priyanshx10/fleet-os.git
+cd fleet-os
+cp .env.example .env
+docker compose up --build
+```
 
-## Architecture
+Open **http://localhost:3000**. API health: http://localhost:8080/actuator/health.
 
-Start as a **modular monolith** in Java/Spring Boot. Each domain owns its application services, domain model, persistence adapters, and public interfaces. Extract modules into microservices only when scaling, ownership, deployment cadence, or fault isolation justifies it.
+Default local demo login:
+- Username: `admin`
+- Password: `fleetos-demo-change-me`
 
-See [Architecture](docs/architecture/ARCHITECTURE.md), [Domain Model](docs/architecture/DOMAIN_MODEL.md), [Database Design](docs/database/SCHEMA.md), [SQL Schema](docs/database/schema.sql), [API Conventions](docs/architecture/API_CONVENTIONS.md), [Implementation Plan](docs/implementation/IMPLEMENTATION_PLAN.md), and [ADR 0001](docs/architecture/ADRs/0001-modular-monolith.md).
+Change these values in `.env` before running. The defaults are for localhost demo use only. Do not expose the demo directly to the public internet.
 
-## Technology baseline
+### Start synthetic vehicles
+In a second terminal:
+```bash
+docker compose --profile simulator up --build simulator
+```
+The simulator registers sample vehicles and periodically sends synthetic GPS, battery, and speed telemetry.
+
+### Stop / reset
+```bash
+docker compose down
+```
+To delete all local database data (destructive):
+```bash
+docker compose down -v
+```
+
+## Implemented demo features
+
+- Vehicle registration, listing, detail, and validated status transitions.
+- HTTP Basic authentication for the demo operator.
+- Telemetry ingestion with event ID deduplication and timestamp-aware latest vehicle state.
+- Mission creation and lifecycle (pending, assigned, in progress, completed).
+- Dispatch candidate ranking using current availability, battery reserve, and distance.
+- React/TypeScript operations dashboard with vehicle and mission workflows.
+- Synthetic vehicle simulator.
+- PostgreSQL persistence with Flyway migrations.
+- Dockerized backend/frontend and GitHub Actions build workflow.
+
+## API quick reference
+
+All API routes use HTTP Basic authentication.
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/v1/vehicles` | List vehicles |
+| POST | `/api/v1/vehicles` | Register vehicle |
+| GET | `/api/v1/vehicles/{id}` | Vehicle details |
+| PATCH | `/api/v1/vehicles/{id}/status` | Change validated status |
+| POST | `/api/v1/telemetry` | Ingest synthetic telemetry |
+| GET | `/api/v1/missions` | List missions |
+| POST | `/api/v1/missions` | Create mission |
+| POST | `/api/v1/missions/{id}/assign` | Assign a specified vehicle |
+| POST | `/api/v1/missions/{id}/start` | Start mission |
+| POST | `/api/v1/missions/{id}/complete` | Complete mission |
+| GET | `/api/v1/dispatch/candidates?latitude=...&longitude=...` | Rank eligible vehicles |
+| POST | `/api/v1/dispatch/missions/{id}` | Automatically dispatch best candidate |
+
+## Technology
 
 | Layer | Technology |
 |---|---|
-| Backend | Java 21+, Spring Boot 3.x, Gradle |
-| API | REST, WebSocket |
-| Database | PostgreSQL |
-| Cache/latest state | Redis |
-| Event streaming | Apache Kafka (introduced after initial vertical slice) |
+| Backend | Java 21, Spring Boot 3.4, Gradle |
+| API/security | Spring MVC, Validation, Spring Security HTTP Basic |
+| Database | PostgreSQL 16, Flyway, Spring Data JPA |
 | Frontend | React, TypeScript, Vite |
-| Testing | JUnit 5, Mockito, Testcontainers |
-| Containers/CI | Docker, Docker Compose, GitHub Actions |
-| Cloud target | AWS |
+| Simulator | Python, Requests |
+| Local deployment | Docker Compose |
+| CI | GitHub Actions |
 
-Pin compatible dependency versions during implementation.
+## Architecture and design documentation
+- [System Architecture / HLD](docs/architecture/ARCHITECTURE.md)
+- [Domain Model and State Machines](docs/architecture/DOMAIN_MODEL.md)
+- [Database Design](docs/database/SCHEMA.md)
+- [Initial SQL Reference Schema](docs/database/schema.sql)
+- [API Conventions](docs/architecture/API_CONVENTIONS.md)
+- [Implementation Plan](docs/implementation/IMPLEMENTATION_PLAN.md)
+- [Modular Monolith ADR](docs/architecture/ADRs/0001-modular-monolith.md)
 
-## Repository structure
+## Current demo boundaries
 
-```text
-fleet-os/
-├── backend/fleet-platform/
-├── frontend/fleet-dashboard/
-├── simulator/vehicle-simulator/
-├── infrastructure/{docker,kafka,aws}/
-├── docs/
-│   ├── architecture/ADRs/
-│   ├── database/
-│   └── implementation/
-├── tests/{integration,performance}/
-├── .github/workflows/
-├── docker-compose.yml
-└── README.md
-```
+This is a working educational MVP, not a production fleet platform. Kafka-based event streaming, Redis-backed latest-state cache, charging workflows, maintenance work orders, alert rules, JWT/RBAC, advanced analytics, and cloud deployment are future milestones. The current application uses PostgreSQL as its persistent store and HTTP Basic for a single local demo operator.
 
-## Local development (planned)
-
-Prerequisites: Java 21+, Node.js LTS, Docker, Git.
-
-```bash
-docker compose up -d postgres redis
-cd backend/fleet-platform
-./gradlew bootRun
-```
-
-Frontend (after scaffold):
-```bash
-cd frontend/fleet-dashboard
-npm install
-npm run dev
-```
-
-This initial commit establishes the project blueprint and database design. Application modules will be implemented incrementally according to the roadmap.
-
-## Engineering principles
-1. Commands are simulated by default; authorize and audit every command.
-2. Reject invalid state transitions.
-3. Assume at-least-once delivery; consumers must be idempotent.
-4. Use an outbox for reliable event publication.
-5. Distinguish last-known state from verified current state.
-6. Instrument logs, metrics, traces, and correlation IDs.
-7. Protect precise location and restrict historical movement access.
-
-## Initial non-goals
-- Controlling real Zoox or Tesla vehicles.
-- Autonomous driving or safety-critical vehicle control.
-- Production traffic-aware dispatch optimization.
-- Real customer payments or passenger identity data.
-- Claiming performance targets before load testing.
-
-## Contribution workflow
-Create a feature branch, add tests, update relevant docs, run checks, and open a PR with design notes.
+No production performance or safety guarantees are claimed. Never connect it to real vehicles or use it for safety-critical decisions.
 
 ## License
-Choose and add a license before accepting external contributions. MIT is a common permissive option; the repository owner should make the final choice.
+No license has been added yet. Select a license before accepting external contributions.
