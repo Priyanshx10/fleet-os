@@ -3,10 +3,10 @@ import type {FormEvent} from 'react'
 import {Activity, BatteryCharging, CarFront, CircleAlert, MapPin, Plus, Radio, RefreshCw, Route, Truck, Zap} from 'lucide-react'
 type Vehicle={id:string;vehicleNumber:string;manufacturer:string;model:string;vehicleType:string;status:string;batteryPercentage:number;latitude:number|null;longitude:number|null;lastTelemetryAt:string|null}
 type Mission={id:string;missionNumber:string;missionType:string;status:string;priority:number;assignedVehicleId:string|null;pickupLatitude:number;pickupLongitude:number;destinationLatitude:number;destinationLongitude:number}
-const API='/api/v1'
+const API=(import.meta.env.VITE_API_BASE_URL||'').replace(/\\/$/,'')+'/api/v1'
 export default function App(){
  const [credentials,setCredentials]=useState(localStorage.getItem('fleetos-auth')||'')
- const [user,setUser]=useState('admin'),[pass,setPass]=useState('fleetos-demo-change-me')
+ const [user,setUser]=useState('admin'),[pass,setPass]=useState('')
  const [vehicles,setVehicles]=useState<Vehicle[]>([]),[missions,setMissions]=useState<Mission[]>([])
  const [error,setError]=useState(''),[loading,setLoading]=useState(false),[tab,setTab]=useState<'fleet'|'missions'>('fleet')
  const [newVehicle,setNewVehicle]=useState({vehicleNumber:'',manufacturer:'Demo Motors',model:'EV-1',vehicleType:'ELECTRIC',batteryPercentage:85})
@@ -21,7 +21,7 @@ export default function App(){
  async function addMission(e:FormEvent){e.preventDefault();await act(()=>request('/missions',{method:'POST',body:JSON.stringify(newMission)}));setNewMission({...newMission,missionNumber:''})}
  const available=vehicles.filter(v=>v.status==='AVAILABLE').length
  const avgBattery=vehicles.length?Math.round(vehicles.reduce((s,v)=>s+v.batteryPercentage,0)/vehicles.length):0
- if(!credentials)return <main className="login"><div className="login-card"><div className="brand"><div className="brand-icon"><Truck/></div><div><b>FLEET<span>OS</span></b><small>OPERATIONS CONTROL</small></div></div><h1>Sign in to your fleet</h1><p>Local demo credentials are configured in Docker Compose.</p><form onSubmit={login}><label>Username<input value={user} onChange={e=>setUser(e.target.value)}/></label><label>Password<input type="password" value={pass} onChange={e=>setPass(e.target.value)}/></label><button className="primary">Connect to FleetOS</button></form><small className="muted">Default demo: admin / fleetos-demo-change-me. Change before exposing this demo beyond localhost.</small></div></main>
+ if(!credentials)return <main className="login"><div className="login-card"><div className="brand"><div className="brand-icon"><Truck/></div><div><b>FLEET<span>OS</span></b><small>OPERATIONS CONTROL</small></div></div><h1>Sign in to your fleet</h1><p>Use the demo credentials configured for this hosted environment.</p><form onSubmit={login}><label>Username<input value={user} onChange={e=>setUser(e.target.value)}/></label><label>Password<input type="password" value={pass} onChange={e=>setPass(e.target.value)}/></label><button className="primary">Connect to FleetOS</button></form><small className="muted">Ask the project owner for the demo login credentials.</small></div></main>
  return <main className="shell"><aside className="sidebar"><div className="brand"><div className="brand-icon"><Truck/></div><div><b>FLEET<span>OS</span></b><small>OPERATIONS CONTROL</small></div></div><div className="side-label">WORKSPACE</div><button className={tab==='fleet'?'nav active':'nav'} onClick={()=>setTab('fleet')}><CarFront/> Fleet overview</button><button className={tab==='missions'?'nav active':'nav'} onClick={()=>setTab('missions')}><Route/> Mission control</button><div className="side-bottom"><div className="online"><i/> API connected</div><button className="nav" onClick={()=>{localStorage.removeItem('fleetos-auth');setCredentials('')}}>Sign out</button></div></aside>
  <section className="content"><header><div><div className="eyebrow">FLEET MANAGEMENT / DEMO ENVIRONMENT</div><h1>{tab==='fleet'?'Fleet overview':'Mission control'}</h1><p>Monitor your synthetic connected fleet in real time.</p></div><button className="icon-button" onClick={refresh} title="Refresh"><RefreshCw size={18}/></button></header>
  {error&&<div className="error"><CircleAlert size={17}/>{error}</div>}
