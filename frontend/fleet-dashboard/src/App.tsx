@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useState} from 'react'
+import type {FormEvent} from 'react'
 import {Activity, BatteryCharging, CarFront, CircleAlert, MapPin, Plus, Radio, RefreshCw, Route, Truck, Zap} from 'lucide-react'
 type Vehicle={id:string;vehicleNumber:string;manufacturer:string;model:string;vehicleType:string;status:string;batteryPercentage:number;latitude:number|null;longitude:number|null;lastTelemetryAt:string|null}
 type Mission={id:string;missionNumber:string;missionType:string;status:string;priority:number;assignedVehicleId:string|null;pickupLatitude:number;pickupLongitude:number;destinationLatitude:number;destinationLongitude:number}
@@ -14,10 +15,10 @@ export default function App(){
  async function request(path:string,options:RequestInit={}){const mergedHeaders=new Headers(headers);new Headers(options.headers).forEach((value,key)=>mergedHeaders.set(key,value));const response=await fetch(API+path,{...options,headers:mergedHeaders});if(response.status===401)throw new Error('Login failed. Check your demo username/password.');if(!response.ok){let body='Request failed';try{body=(await response.json()).error||body}catch{}throw new Error(body)}if(response.status===204)return null;return response.json()}
  async function refresh(){if(!credentials)return;setLoading(true);setError('');try{const [v,m]=await Promise.all([request('/vehicles'),request('/missions')]);setVehicles(v);setMissions(m)}catch(e){setError(e instanceof Error?e.message:'Unable to load FleetOS API')}finally{setLoading(false)}}
  useEffect(()=>{refresh()},[credentials])
- async function login(e:React.FormEvent){e.preventDefault();const value=btoa(user+':'+pass);setCredentials(value);localStorage.setItem('fleetos-auth',value)}
+ async function login(e:FormEvent){e.preventDefault();const value=btoa(user+':'+pass);setCredentials(value);localStorage.setItem('fleetos-auth',value)}
  async function act(fn:()=>Promise<unknown>){try{setError('');await fn();await refresh()}catch(e){setError(e instanceof Error?e.message:'Operation failed')}}
- async function addVehicle(e:React.FormEvent){e.preventDefault();await act(()=>request('/vehicles',{method:'POST',body:JSON.stringify(newVehicle)}));setNewVehicle({...newVehicle,vehicleNumber:''})}
- async function addMission(e:React.FormEvent){e.preventDefault();await act(()=>request('/missions',{method:'POST',body:JSON.stringify(newMission)}));setNewMission({...newMission,missionNumber:''})}
+ async function addVehicle(e:FormEvent){e.preventDefault();await act(()=>request('/vehicles',{method:'POST',body:JSON.stringify(newVehicle)}));setNewVehicle({...newVehicle,vehicleNumber:''})}
+ async function addMission(e:FormEvent){e.preventDefault();await act(()=>request('/missions',{method:'POST',body:JSON.stringify(newMission)}));setNewMission({...newMission,missionNumber:''})}
  const available=vehicles.filter(v=>v.status==='AVAILABLE').length
  const avgBattery=vehicles.length?Math.round(vehicles.reduce((s,v)=>s+v.batteryPercentage,0)/vehicles.length):0
  if(!credentials)return <main className="login"><div className="login-card"><div className="brand"><div className="brand-icon"><Truck/></div><div><b>FLEET<span>OS</span></b><small>OPERATIONS CONTROL</small></div></div><h1>Sign in to your fleet</h1><p>Local demo credentials are configured in Docker Compose.</p><form onSubmit={login}><label>Username<input value={user} onChange={e=>setUser(e.target.value)}/></label><label>Password<input type="password" value={pass} onChange={e=>setPass(e.target.value)}/></label><button className="primary">Connect to FleetOS</button></form><small className="muted">Default demo: admin / fleetos-demo-change-me. Change before exposing this demo beyond localhost.</small></div></main>
