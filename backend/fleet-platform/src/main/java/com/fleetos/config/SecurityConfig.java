@@ -19,7 +19,7 @@ public class SecurityConfig {
     return new InMemoryUserDetailsManager(User.withUsername(username).password(encoder.encode(password)).roles("ADMIN","OPERATOR").build());
   }
   @Bean SecurityFilterChain security(HttpSecurity http) throws Exception {
-    return http.csrf(csrf -> csrf.disable())
+    return http.cors(Customizer.withDefaults()).csrf(csrf -> csrf.disable())
       .authorizeHttpRequests(auth -> auth.requestMatchers("/actuator/health","/actuator/info").permitAll().anyRequest().authenticated())
       .httpBasic(Customizer.withDefaults()).build();
   }
