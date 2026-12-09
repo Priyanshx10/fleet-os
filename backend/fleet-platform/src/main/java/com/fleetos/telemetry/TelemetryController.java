@@ -20,6 +20,7 @@ public class TelemetryController {
   if(telemetry.existsById(r.eventId())) return "duplicate event ignored";
   Vehicle v=vehicles.findById(r.vehicleId()).orElseThrow(()->new IllegalArgumentException("Vehicle not found"));
   v.applyTelemetry(r.latitude(),r.longitude(),r.batteryPercentage(),r.observedAt());
+  vehicles.save(v);
   telemetry.save(new TelemetryRecord(r.eventId(),r.vehicleId(),r.observedAt(),r.latitude(),r.longitude(),r.batteryPercentage(),r.speedKph()));
   return "telemetry accepted";
  }
