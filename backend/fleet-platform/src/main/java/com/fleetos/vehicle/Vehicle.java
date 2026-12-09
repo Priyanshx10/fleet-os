@@ -5,8 +5,10 @@ import java.util.UUID;
 @Entity @Table(name="vehicles")
 public class Vehicle {
  @Id private UUID id;
- @Column(name="vehicle_number",nullable=false,unique=true) private String vehicleNumber;
- private String vin, manufacturer, model;
+ @Column(name="vehicle_number",nullable=false,unique=true,length=40) private String vehicleNumber;
+ @Column(length=40,unique=true) private String vin;
+ @Column(length=100) private String manufacturer;
+ @Column(length=100) private String model;
  @Column(name="vehicle_type",nullable=false) private String vehicleType;
  @Enumerated(EnumType.STRING) @Column(nullable=false) private VehicleStatus status;
  @Column(name="battery_percentage") private double batteryPercentage;
