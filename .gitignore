@@ -1,0 +1,30 @@
+# Java / Gradle
+.gradle/
+build/
+**/build/
+*.class
+*.jar
+*.war
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Secrets and environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS and coverage
+.DS_Store
+Thumbs.db
+coverage/
+*.exec
