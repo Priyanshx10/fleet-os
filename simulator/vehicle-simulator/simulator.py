@@ -8,27 +8,29 @@ def main():
     parser.add_argument("--api",default=os.getenv("FLEETOS_API","http://localhost:8080"))
     parser.add_argument("--username",default=os.getenv("FLEETOS_USER","admin"))
     parser.add_argument("--password",default=os.getenv("FLEETOS_PASSWORD","fleetos-demo-change-me"))
-    parser.add_argument("--vehicles",type=int,default=5)
-    parser.add_argument("--interval",type=float,default=3.0)
+    parser.add_argument("--vehicles",type=int,default=int(os.getenv("FLEETOS_VEHICLES","5")))
+    parser.add_argument("--interval",type=float,default=float(os.getenv("FLEETOS_INTERVAL","3")))
     args=parser.parse_args()
     session=requests.Session()
     session.auth=(args.username,args.password)
     base_lat,base_lon=37.7749,-122.4194
+    existing=session.get(args.api+"/api/v1/vehicles",timeout=10)
+    existing.raise_for_status()
+    existing_by_number={v["vehicleNumber"]:v["id"] for v in existing.json()}
     fleet=[]
     for i in range(args.vehicles):
         number=f"SIM-{i+1:03d}"
+        if number in existing_by_number:
+            fleet.append(existing_by_number[number])
+            continue
         response=session.post(args.api+"/api/v1/vehicles",json={
             "vehicleNumber":number,"vin":f"DEMO-VIN-{i+1:06d}",
             "manufacturer":"FleetOS Simulator","model":"Electric Demo",
             "vehicleType":"ELECTRIC","batteryPercentage":random.randint(65,98)
-        })
+        },timeout=10)
         if response.status_code in (200,201):
             fleet.append(response.json()["id"])
             print("Registered",number)
-        elif response.status_code==400 and "already exists" in response.text:
-            existing=session.get(args.api+"/api/v1/vehicles").json()
-            match=next((v for v in existing if v["vehicleNumber"]==number),None)
-            if match: fleet.append(match["id"])
         else:
             print("Register failed:",response.status_code,response.text)
     tick=0
