@@ -39,6 +39,7 @@ public class Vehicle {
   if(battery<0||battery>100||lat < -90||lat>90||lon < -180||lon>180) throw new IllegalArgumentException("Telemetry values out of range");
   if(lastTelemetryAt==null||at.isAfter(lastTelemetryAt)){ latitude=lat; longitude=lon; batteryPercentage=battery; lastTelemetryAt=at; }
  }
+ public void updateBattery(double battery){if(battery<0||battery>100)throw new IllegalArgumentException("Battery percentage out of range");batteryPercentage=battery;}
  public UUID getId(){return id;} public String getVehicleNumber(){return vehicleNumber;} public String getVin(){return vin;}
  public String getManufacturer(){return manufacturer;} public String getModel(){return model;} public String getVehicleType(){return vehicleType;}
  public VehicleStatus getStatus(){return status;} public double getBatteryPercentage(){return batteryPercentage;}
