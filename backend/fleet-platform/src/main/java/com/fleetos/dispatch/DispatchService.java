@@ -9,7 +9,8 @@ public class DispatchService {
  public DispatchService(VehicleRepository v,MissionRepository m,MissionService ms){vehicles=v;missions=m;missionService=ms;}
  public List<Map<String,Object>> candidates(double lat,double lon){
   return vehicles.findByStatus(VehicleStatus.AVAILABLE).stream().filter(v->v.getBatteryPercentage()>=25)
-   .map(v->{double d=distance(lat,lon,v.getLatitude()==null?lat:v.getLatitude(),v.getLongitude()==null?lon:v.getLongitude());
+   .filter(v->v.getLastTelemetryAt()!=null && v.getLastTelemetryAt().isAfter(java.time.Instant.now().minusSeconds(300)))
+   .map(v->{double d=distance(lat,lon,v.getLatitude(),v.getLongitude());
     return Map.<String,Object>of("vehicleId",v.getId(),"vehicleNumber",v.getVehicleNumber(),"batteryPercentage",v.getBatteryPercentage(),"distanceKm",Math.round(d*100.0)/100.0,"score",Math.round((d+Math.max(0,50-v.getBatteryPercentage())*0.08)*100.0)/100.0);})
    .sorted(Comparator.comparingDouble(x->(double)x.get("score"))).toList();
  }
