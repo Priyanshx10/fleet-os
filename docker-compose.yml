@@ -66,6 +66,7 @@ services:
       FLEETOS_USER: ${FLEETOS_ADMIN_USER:-admin}
       FLEETOS_PASSWORD: ${FLEETOS_ADMIN_PASSWORD:-fleetos-demo-change-me}
       FLEETOS_VEHICLES: ${FLEETOS_VEHICLES:-5}
+      FLEETOS_INTERVAL: ${FLEETOS_INTERVAL:-3}
     depends_on:
       backend:
         condition: service_healthy
