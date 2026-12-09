@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: fleetos-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fleetos}
+      POSTGRES_USER: ${POSTGRES_USER:-fleetos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local-only}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - fleetos-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fleetos} -d ${POSTGRES_DB:-fleetos}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  redis:
+    image: redis:7
+    container_name: fleetos-redis
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - fleetos-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  fleetos-postgres-data:
+  fleetos-redis-data:
