@@ -15,7 +15,7 @@ spring:
     enabled: true
 fleetos:
   cors:
-    allowed-origins: ${FLEETOS_CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
+    allowed-origins: ${FLEETOS_CORS_ALLOWED_ORIGINS:https://fleet-dashboard-one-sooty.vercel.app,https://fleet-dashboard-priyanshs-projects-b919d30f.vercel.app,https://fleet-dashboard-git-main-priyanshs-projects-b919d30f.vercel.app,http://localhost:3000,http://localhost:5173}
 management:
   endpoints:
     web:
