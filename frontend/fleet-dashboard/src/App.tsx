@@ -47,7 +47,7 @@ function Field({label,children,help}:{label:string;children:ReactNode;help?:stri
 
 export default function App(){
  const [credentials,setCredentials]=useState(()=>sessionStorage.getItem('fleetos-auth')||'')
- const [operator,setOperator]=useState('admin')
+ const [operator,setOperator]=useState('fleet-demo-operator')
  const [password,setPassword]=useState('')
  const [loginError,setLoginError]=useState('')
  const [tab,setTab]=useState<Tab>('overview')
@@ -142,10 +142,12 @@ export default function App(){
    setConnection(optionalFailures?'degraded':'connected')
    if(optionalFailures)setError('Fleet and mission data are connected, but '+optionalFailures+' supporting module(s) could not be loaded. Their last successful data is retained.')
    setLastSynced(new Date().toISOString())
+   setLoginError('')
+   setPassword('')
    return true
   }catch(e){
    const message=errorText(e)
-   if(message.startsWith('AUTH_REQUIRED:')){sessionStorage.removeItem('fleetos-auth');setCredentials('');setLoginError('Your session was rejected. Check the operator credentials and sign in again.')}
+   if(message.startsWith('AUTH_REQUIRED:')){sessionStorage.removeItem('fleetos-auth');setCredentials('');setLoginError('Sign-in rejected. The Operator ID must exactly match FLEETOS_ADMIN_USER in Render, and the password must match FLEETOS_ADMIN_PASSWORD. Check capitalization and remove accidental spaces.')}
    setConnection('offline');setError(message.replace('AUTH_REQUIRED: ',''))
    return false
   }finally{refreshLock.current=false;setLoading(false)}
@@ -254,7 +256,7 @@ export default function App(){
 
  const navigate=(next:Tab)=>{setTab(next);setMenuOpen(false)}
  const reconnect=()=>{void refresh()}
- if(!credentials)return <main className="login-shell"><section className="login-art"><div className="login-brand"><span className="logo-mark"><Truck size={19}/></span><span>FLEET<span>OS</span><small>OPERATIONS INTELLIGENCE</small></span></div><div className="login-copy"><span className="eyebrow">MOVE WITH PRECISION / OPERATE WITH CLARITY</span><h1>BUILT FOR<br/><em>THE NEXT MOVE.</em></h1><p>One connected command surface for fleet health, mission execution and energy operations.</p><div className="login-stats"><span><b>01</b> PLATFORM</span><span><b>24/7</b> OPERATIONS VIEW</span><span><b>API</b> FIRST</span></div></div><div className="login-vehicle" style={{backgroundImage:'url('+HERO+')'}}/><div className="login-credit">MOBILITY DESIGN REFERENCE · INDEPENDENT PROJECT</div></section><section className="login-side"><div className="login-top"><span className="eyebrow">FLEETOS / SECURE ACCESS</span><span className="secure-indicator"><ShieldCheck size={14}/> ENCRYPTED SESSION</span></div><form className="login-card" onSubmit={login}><div className="login-icon"><ShieldCheck size={21}/></div><span className="eyebrow">OPERATOR PORTAL</span><h2>Welcome back.</h2><p>Sign in with your FleetOS operator account.</p>{loginError&&<div className="alert-box error-box"><CircleAlert size={16}/>{loginError}</div>}<Field label="OPERATOR ID"><input autoComplete="username" value={operator} onChange={e=>setOperator(e.target.value)} required/></Field><Field label="PASSWORD"><input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required/></Field><button className="button-primary full" type="submit">ENTER COMMAND CENTER <ArrowRight size={16}/></button><div className="login-note"><ShieldCheck size={14}/> Access is verified against the FleetOS backend.</div></form><footer className="login-footer"><span>FLEETOS DEMO PLATFORM</span><span>BUILD 0.2</span></footer></section></main>
+ if(!credentials)return <main className="login-shell"><section className="login-art"><div className="login-brand"><span className="logo-mark"><Truck size={19}/></span><span>FLEET<span>OS</span><small>OPERATIONS INTELLIGENCE</small></span></div><div className="login-copy"><span className="eyebrow">MOVE WITH PRECISION / OPERATE WITH CLARITY</span><h1>BUILT FOR<br/><em>THE NEXT MOVE.</em></h1><p>One connected command surface for fleet health, mission execution and energy operations.</p><div className="login-stats"><span><b>01</b> PLATFORM</span><span><b>24/7</b> OPERATIONS VIEW</span><span><b>API</b> FIRST</span></div></div><div className="login-vehicle" style={{backgroundImage:'url('+HERO+')'}}/><div className="login-credit">MOBILITY DESIGN REFERENCE · INDEPENDENT PROJECT</div></section><section className="login-side"><div className="login-top"><span className="eyebrow">FLEETOS / SECURE ACCESS</span><span className="secure-indicator"><ShieldCheck size={14}/> ENCRYPTED SESSION</span></div><form className="login-card" onSubmit={login}><div className="login-icon"><ShieldCheck size={21}/></div><span className="eyebrow">OPERATOR PORTAL</span><h2>Welcome back.</h2><p>Sign in with your FleetOS operator account.</p>{loginError&&<div className="alert-box error-box"><CircleAlert size={16}/>{loginError}</div>}<Field label="OPERATOR ID"><input autoComplete="username" value={operator} onChange={e=>setOperator(e.target.value)} required/></Field><Field label="PASSWORD"><input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required/></Field><button className="button-primary full" type="submit">ENTER COMMAND CENTER <ArrowRight size={16}/></button><div className="login-note"><ShieldCheck size={14}/> Use the exact FLEETOS_ADMIN_USER and FLEETOS_ADMIN_PASSWORD values configured in Render.</div></form><footer className="login-footer"><span>FLEETOS DEMO PLATFORM</span><span>BUILD 0.2</span></footer></section></main>
 
  return <main className="app-shell">
   <aside className={'sidebar '+(menuOpen?'open':'')}>
